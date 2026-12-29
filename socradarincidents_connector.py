@@ -157,7 +157,9 @@ class SocradarincidentsConnector(BaseConnector):
         except Exception:
             return action_result.set_status(phantom.APP_ERROR, ERR_INVALID_INT.format(key)), None
         if not allow_zero and parameter <= 0:
-            return action_result.set_status(phantom.APP_ERROR, ERR_NON_POSITIVE_INT.format(key)), None
+            return action_result.set_status(
+                phantom.APP_ERROR, ERR_NON_POSITIVE_INT.format(key)
+            ), None
         return phantom.APP_SUCCESS, parameter
 
     @staticmethod
@@ -184,7 +186,10 @@ class SocradarincidentsConnector(BaseConnector):
         self._verify = config.get("verify_server_cert", True)
 
         # Validate numeric config parameters
-        first_run_raw = config.get("first_run_max_incidents", FIRST_RUN_MAX_INCIDENTS) or FIRST_RUN_MAX_INCIDENTS
+        first_run_raw = (
+            config.get("first_run_max_incidents", FIRST_RUN_MAX_INCIDENTS)
+            or FIRST_RUN_MAX_INCIDENTS
+        )
         try:
             self._first_run_max_incidents = int(first_run_raw)
             if self._first_run_max_incidents <= 0:
@@ -192,7 +197,10 @@ class SocradarincidentsConnector(BaseConnector):
         except (ValueError, TypeError):
             self._first_run_max_incidents = FIRST_RUN_MAX_INCIDENTS
 
-        per_poll_raw = config.get("max_incidents_per_poll", DEFAULT_MAX_INCIDENTS_PER_POLL) or DEFAULT_MAX_INCIDENTS_PER_POLL
+        per_poll_raw = (
+            config.get("max_incidents_per_poll", DEFAULT_MAX_INCIDENTS_PER_POLL)
+            or DEFAULT_MAX_INCIDENTS_PER_POLL
+        )
         try:
             self._max_incidents_per_poll = int(per_poll_raw)
             if self._max_incidents_per_poll <= 0:
@@ -282,9 +290,15 @@ class SocradarincidentsConnector(BaseConnector):
 
             # Debug data for SOAR UI (scrub sensitive headers)
             if hasattr(action_result, "add_debug_data"):
-                safe_headers = {k: v for k, v in response.headers.items() if not any(s in k.lower() for s in ("auth", "key", "token", "cookie"))}
+                safe_headers = {
+                    k: v
+                    for k, v in response.headers.items()
+                    if not any(s in k.lower() for s in ("auth", "key", "token", "cookie"))
+                }
                 action_result.add_debug_data({"r_status_code": response.status_code})
-                action_result.add_debug_data({"r_text": response.text[:2000] if response.text else ""})
+                action_result.add_debug_data(
+                    {"r_text": response.text[:2000] if response.text else ""}
+                )
                 action_result.add_debug_data({"r_headers": safe_headers})
 
             # Parse JSON
@@ -326,11 +340,15 @@ class SocradarincidentsConnector(BaseConnector):
                 detail = resp_data.get("message", response.text[:300] if response.text else "")
             else:
                 detail = response.text[:300] if response.text else ""
-            action_result.set_status(phantom.APP_ERROR, ERR_HTTP.format(status_code=response.status_code, detail=detail))
+            action_result.set_status(
+                phantom.APP_ERROR, ERR_HTTP.format(status_code=response.status_code, detail=detail)
+            )
             return phantom.APP_ERROR, None, response
 
         except requests.exceptions.Timeout:
-            action_result.set_status(phantom.APP_ERROR, ERR_TIMEOUT.format(timeout=API_TIMEOUT_SECONDS))
+            action_result.set_status(
+                phantom.APP_ERROR, ERR_TIMEOUT.format(timeout=API_TIMEOUT_SECONDS)
+            )
             return phantom.APP_ERROR, None, None
 
         except requests.exceptions.ConnectionError as e:
@@ -503,7 +521,9 @@ class SocradarincidentsConnector(BaseConnector):
         details = incident.get("alarm_type_details") or {}
         if isinstance(details, dict):
             if "alarm_default_mitigation_plan" in details:
-                details["alarm_default_mitigation_plan"] = _truncate(details["alarm_default_mitigation_plan"])
+                details["alarm_default_mitigation_plan"] = _truncate(
+                    details["alarm_default_mitigation_plan"]
+                )
             incident["alarm_main_type"] = details.get("alarm_main_type", "N/A")
             incident["alarm_sub_type"] = details.get("alarm_sub_type", "N/A")
             incident["alarm_generic_title"] = details.get("alarm_generic_title", "")
@@ -524,7 +544,11 @@ class SocradarincidentsConnector(BaseConnector):
         date_str = incident.get("date")
         if date_str:
             try:
-                return int(datetime.strptime(date_str, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp())
+                return int(
+                    datetime.strptime(date_str, "%Y-%m-%d %H:%M:%S")
+                    .replace(tzinfo=timezone.utc)
+                    .timestamp()
+                )
             except (ValueError, TypeError):
                 pass
         return None
@@ -572,8 +596,10 @@ class SocradarincidentsConnector(BaseConnector):
             "alarm_id": alarm_id,
             "status": current_status,
             "alarm_risk_level": incident.get("alarm_risk_level", ""),
-            "alarm_main_type": type_details.get("alarm_main_type") or incident.get("alarm_main_type", ""),
-            "alarm_sub_type": type_details.get("alarm_sub_type") or incident.get("alarm_sub_type", ""),
+            "alarm_main_type": type_details.get("alarm_main_type")
+            or incident.get("alarm_main_type", ""),
+            "alarm_sub_type": type_details.get("alarm_sub_type")
+            or incident.get("alarm_sub_type", ""),
             "alarm_generic_title": generic_title,
             "company_id": self._company_id,
             "alarm_link": self._build_alarm_link(alarm_id),
@@ -600,7 +626,9 @@ class SocradarincidentsConnector(BaseConnector):
         # Compliance list (flatten to names)
         compliance_list = type_details.get("alarm_compliance_list")
         if compliance_list and isinstance(compliance_list, list):
-            cef["compliance_frameworks"] = ", ".join(c.get("name", "") for c in compliance_list if c.get("name"))
+            cef["compliance_frameworks"] = ", ".join(
+                c.get("name", "") for c in compliance_list if c.get("name")
+            )
 
         # Mitigation plan
         if type_details.get("alarm_default_mitigation_plan"):
@@ -822,7 +850,11 @@ class SocradarincidentsConnector(BaseConnector):
         else:
             end_epoch = int(now_utc.timestamp())
             if is_poll_now:
-                start_epoch = int(last_poll_time) if last_poll_time else int((now_utc - timedelta(hours=FIRST_RUN_LOOKBACK_HOURS)).timestamp())
+                start_epoch = (
+                    int(last_poll_time)
+                    if last_poll_time
+                    else int((now_utc - timedelta(hours=FIRST_RUN_LOOKBACK_HOURS)).timestamp())
+                )
             elif last_poll_time is None:
                 start_epoch = int((now_utc - timedelta(hours=FIRST_RUN_LOOKBACK_HOURS)).timestamp())
             else:
@@ -834,16 +866,26 @@ class SocradarincidentsConnector(BaseConnector):
             max_incidents = self._coerce_positive_int(param_container_count, default=5)
             self.save_progress(MSG_POLL_NOW.format(count=max_incidents))
         elif explicit_window:
-            max_incidents = self._coerce_positive_int(param_container_count, default=self._max_incidents_per_poll)
+            max_incidents = self._coerce_positive_int(
+                param_container_count, default=self._max_incidents_per_poll
+            )
         elif last_poll_time is None:
-            max_incidents = self._coerce_positive_int(param_container_count, default=self._first_run_max_incidents)
-            self.save_progress(MSG_POLL_FIRST_RUN.format(hours=FIRST_RUN_LOOKBACK_HOURS, max=max_incidents))
+            max_incidents = self._coerce_positive_int(
+                param_container_count, default=self._first_run_max_incidents
+            )
+            self.save_progress(
+                MSG_POLL_FIRST_RUN.format(hours=FIRST_RUN_LOOKBACK_HOURS, max=max_incidents)
+            )
         else:
-            max_incidents = self._coerce_positive_int(param_container_count, default=self._max_incidents_per_poll)
+            max_incidents = self._coerce_positive_int(
+                param_container_count, default=self._max_incidents_per_poll
+            )
             self.save_progress(MSG_POLL_SCHEDULED.format(max=max_incidents))
 
         # ── Resolve artifact_count (global cap; default = container cap) ──
-        max_artifacts = self._coerce_positive_int(param.get("artifact_count"), default=max_incidents)
+        max_artifacts = self._coerce_positive_int(
+            param.get("artifact_count"), default=max_incidents
+        )
         effective_max = min(max_incidents, max_artifacts)
 
         self.save_progress(
@@ -873,7 +915,11 @@ class SocradarincidentsConnector(BaseConnector):
             # Proactive throttle based on previous response
             if last_response is not None and self._should_throttle(last_response):
                 remaining = last_response.headers.get(HEADER_RATELIMIT_REMAINING, "?")
-                self.save_progress(MSG_PROACTIVE_THROTTLE.format(remaining=remaining, seconds=PROACTIVE_THROTTLE_WAIT))
+                self.save_progress(
+                    MSG_PROACTIVE_THROTTLE.format(
+                        remaining=remaining, seconds=PROACTIVE_THROTTLE_WAIT
+                    )
+                )
                 time.sleep(PROACTIVE_THROTTLE_WAIT)
 
             params: dict[str, Any] = {
@@ -887,7 +933,9 @@ class SocradarincidentsConnector(BaseConnector):
             if current_page == 1:
                 params["include_total_records"] = "true"
 
-            ret_val, resp_data, raw_response = self._make_rest_call(endpoint, action_result, params=params)
+            ret_val, resp_data, raw_response = self._make_rest_call(
+                endpoint, action_result, params=params
+            )
             last_response = raw_response
 
             # Handle rate limit inline (retry once)
@@ -895,7 +943,9 @@ class SocradarincidentsConnector(BaseConnector):
                 wait = self._get_retry_wait(raw_response)
                 self.save_progress(MSG_RATE_LIMIT_WAIT.format(seconds=wait))
                 time.sleep(wait)
-                ret_val, resp_data, raw_response = self._make_rest_call(endpoint, action_result, params=params)
+                ret_val, resp_data, raw_response = self._make_rest_call(
+                    endpoint, action_result, params=params
+                )
                 last_response = raw_response
 
             if phantom.is_fail(ret_val):
@@ -936,11 +986,17 @@ class SocradarincidentsConnector(BaseConnector):
                     continue
 
                 if previous_status is not None and previous_status != current_status:
-                    self.debug_print(MSG_STATUS_CHANGE.format(alarm_id=alarm_id_str, old=previous_status, new=current_status))
+                    self.debug_print(
+                        MSG_STATUS_CHANGE.format(
+                            alarm_id=alarm_id_str, old=previous_status, new=current_status
+                        )
+                    )
 
                 event_epoch = self._parse_incident_timestamp(incident)
 
-                container_id = self._ingest_incident(incident, alarm_id_str, current_status, event_epoch)
+                container_id = self._ingest_incident(
+                    incident, alarm_id_str, current_status, event_epoch
+                )
                 if not container_id:
                     save_failures += 1
                     self.save_progress(MSG_SAVE_CONTAINER_FAILED.format(alarm_id=alarm_id_str))
@@ -964,7 +1020,9 @@ class SocradarincidentsConnector(BaseConnector):
                 break
 
             if len(alarms) < DEFAULT_PAGE_SIZE:
-                self.save_progress(MSG_LAST_PAGE.format(count=len(alarms), page_size=DEFAULT_PAGE_SIZE))
+                self.save_progress(
+                    MSG_LAST_PAGE.format(count=len(alarms), page_size=DEFAULT_PAGE_SIZE)
+                )
                 break
 
             current_page += 1
@@ -972,7 +1030,9 @@ class SocradarincidentsConnector(BaseConnector):
 
         # ── Failure detection: nothing ingested but every container failed ──
         if new_count == 0 and save_failures > 0:
-            return action_result.set_status(phantom.APP_ERROR, ERR_ALL_CONTAINERS_FAILED.format(count=save_failures))
+            return action_result.set_status(
+                phantom.APP_ERROR, ERR_ALL_CONTAINERS_FAILED.format(count=save_failures)
+            )
 
         # ── State trim ──
         if persist_state and len(alarm_status_map) > STATE_MAX_ALARMS:
@@ -1016,7 +1076,9 @@ class SocradarincidentsConnector(BaseConnector):
         if not incident_id_raw:
             return action_result.set_status(phantom.APP_ERROR, "incident_id is required")
 
-        ret_val, incident_id_int = self._validate_integer(action_result, incident_id_raw, "incident_id")
+        ret_val, incident_id_int = self._validate_integer(
+            action_result, incident_id_raw, "incident_id"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         incident_id = str(incident_id_int)
@@ -1075,7 +1137,9 @@ class SocradarincidentsConnector(BaseConnector):
 
         status_int = SOCRADAR_STATUS_INT_MAP.get(new_status.upper())
         if status_int is None:
-            return action_result.set_status(phantom.APP_ERROR, ERR_INVALID_STATUS.format(status=new_status))
+            return action_result.set_status(
+                phantom.APP_ERROR, ERR_INVALID_STATUS.format(status=new_status)
+            )
         new_status = new_status.upper()
 
         endpoint = STATUS_CHANGE_ENDPOINT.format(company_id=self._company_id)
@@ -1083,16 +1147,26 @@ class SocradarincidentsConnector(BaseConnector):
         if comment:
             body["comments"] = comment
 
-        ret_val, resp_data, _ = self._make_rest_call(endpoint, action_result, method="post", json_body=body)
+        ret_val, resp_data, _ = self._make_rest_call(
+            endpoint, action_result, method="post", json_body=body
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         if resp_data and not resp_data.get("is_success", False):
-            return action_result.set_status(phantom.APP_ERROR, resp_data.get("message", "Status update failed"))
+            return action_result.set_status(
+                phantom.APP_ERROR, resp_data.get("message", "Status update failed")
+            )
 
-        action_result.add_data({"alarm_id": incident_id, "new_status": new_status, "api_response": resp_data})
-        action_result.update_summary({"alarm_id": incident_id, "status_changed": True, "new_status": new_status})
-        return action_result.set_status(phantom.APP_SUCCESS, MSG_STATUS_UPDATED.format(alarm_id=incident_id, status=new_status))
+        action_result.add_data(
+            {"alarm_id": incident_id, "new_status": new_status, "api_response": resp_data}
+        )
+        action_result.update_summary(
+            {"alarm_id": incident_id, "status_changed": True, "new_status": new_status}
+        )
+        return action_result.set_status(
+            phantom.APP_SUCCESS, MSG_STATUS_UPDATED.format(alarm_id=incident_id, status=new_status)
+        )
 
     # ──────────────────────────────────────────────────────────────
     #  ACTION: change_severity
@@ -1117,21 +1191,34 @@ class SocradarincidentsConnector(BaseConnector):
 
         severity = severity.title()
         if severity not in SEVERITY_API_VALUES:
-            return action_result.set_status(phantom.APP_ERROR, ERR_INVALID_SEVERITY.format(severity=severity))
+            return action_result.set_status(
+                phantom.APP_ERROR, ERR_INVALID_SEVERITY.format(severity=severity)
+            )
 
         endpoint = SEVERITY_CHANGE_ENDPOINT.format(company_id=self._company_id)
         body = {"alarm_ids": [incident_id_int], "severity": severity}
 
-        ret_val, resp_data, _ = self._make_rest_call(endpoint, action_result, method="post", json_body=body)
+        ret_val, resp_data, _ = self._make_rest_call(
+            endpoint, action_result, method="post", json_body=body
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         if resp_data and not resp_data.get("is_success", False):
-            return action_result.set_status(phantom.APP_ERROR, resp_data.get("message", "Severity update failed"))
+            return action_result.set_status(
+                phantom.APP_ERROR, resp_data.get("message", "Severity update failed")
+            )
 
-        action_result.add_data({"alarm_id": incident_id, "new_severity": severity, "api_response": resp_data})
-        action_result.update_summary({"alarm_id": incident_id, "severity_changed": True, "new_severity": severity})
-        return action_result.set_status(phantom.APP_SUCCESS, MSG_SEVERITY_UPDATED.format(alarm_id=incident_id, severity=severity))
+        action_result.add_data(
+            {"alarm_id": incident_id, "new_severity": severity, "api_response": resp_data}
+        )
+        action_result.update_summary(
+            {"alarm_id": incident_id, "severity_changed": True, "new_severity": severity}
+        )
+        return action_result.set_status(
+            phantom.APP_SUCCESS,
+            MSG_SEVERITY_UPDATED.format(alarm_id=incident_id, severity=severity),
+        )
 
 
 # ──────────────────────────────────────────────────────────────────

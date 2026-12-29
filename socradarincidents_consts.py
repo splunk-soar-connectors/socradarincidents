@@ -154,7 +154,9 @@ CONTENT_DOMAIN_FIELDS = ("domain", "domains")
 #  SOCRadar platform deep-link template
 # ──────────────────────────────────────────────────────────────────
 SOCRADAR_PLATFORM_BASE = "https://platform.socradar.com"
-SOCRADAR_ALARM_URL_TEMPLATE = "{base}/app/company/{company_id}/alarm-management?tab=approved&alarmId={alarm_id}"
+SOCRADAR_ALARM_URL_TEMPLATE = (
+    "{base}/app/company/{company_id}/alarm-management?tab=approved&alarmId={alarm_id}"
+)
 
 # ──────────────────────────────────────────────────────────────────
 #  Error messages
