@@ -17,8 +17,8 @@
         }
     ],
     "license": "Copyright (c) 2025-2026 SOCRadar",
-    "app_version": "1.0.0",
-    "utctime_updated": "2026-05-28T09:14:27.113953Z",
+    "app_version": "1.0.1",
+    "utctime_updated": "2026-12-31T04:35:19.590039Z",
     "package_name": "phantom_socradarincidents",
     "main_module": "socradarincidents_connector.py",
     "min_phantom_version": "7.0.0",

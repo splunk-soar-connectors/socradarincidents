@@ -1,7 +1,7 @@
 # SOCRadar Incidents for SOAR
 
 Publisher: SOCRadar <br>
-Connector Version: 1.0.0 <br>
+Connector Version: 1.0.1 <br>
 Product Vendor: SOCRadar <br>
 Product Name: SOCRadar Platform <br>
 Minimum Product Version: 7.0.0
