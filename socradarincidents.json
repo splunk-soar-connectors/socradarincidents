@@ -7,7 +7,7 @@
     "logo": "logo.svg",
     "logo_dark": "logo_dark.svg",
     "product_name": "SOCRadar Platform",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "product_version_regex": ".*",
     "publisher": "SOCRadar",
     "contributors": [
@@ -21,7 +21,7 @@
     "utctime_updated": "2026-05-28T09:14:27.113953Z",
     "package_name": "phantom_socradarincidents",
     "main_module": "socradarincidents_connector.py",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": false,
     "app_config_render": "default",
     "app_wizard_version": "1.0.0",
@@ -411,9 +411,6 @@
     "pip_dependencies": {},
     "pip3_dependencies": {},
     "pip313_dependencies": {
-        "wheel": []
-    },
-    "pip39_dependencies": {
         "wheel": []
     }
 }

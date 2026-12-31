@@ -4,7 +4,7 @@ Publisher: SOCRadar <br>
 Connector Version: 1.0.0 <br>
 Product Vendor: SOCRadar <br>
 Product Name: SOCRadar Platform <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 Ingest SOCRadar threat intelligence incidents (API v4) into Splunk SOAR with deduplication, rate-limit handling, and state-based polling.
 
