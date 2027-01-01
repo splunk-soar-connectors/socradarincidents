@@ -1,4 +1,4 @@
-# File: socradarincidents_connector.py
+# This source file is socradarincidents_connector.py.
 #
 # Copyright (c) 2025-2026 SOCRadar
 #
@@ -766,7 +766,7 @@ class SocradarincidentsConnector(BaseConnector):
         return container_id
 
     # ──────────────────────────────────────────────────────────────
-    #  ACTION: test_connectivity
+    # Action handler for test_connectivity.
     # ──────────────────────────────────────────────────────────────
 
     def _handle_test_connectivity(self, param):
@@ -794,7 +794,7 @@ class SocradarincidentsConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS, MSG_TEST_PASS)
 
     # ──────────────────────────────────────────────────────────────
-    #  ACTION: on_poll
+    # Action handler for on_poll.
     # ──────────────────────────────────────────────────────────────
 
     def _handle_on_poll(self, param):
@@ -1065,7 +1065,7 @@ class SocradarincidentsConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS)
 
     # ──────────────────────────────────────────────────────────────
-    #  ACTION: get_incident
+    # Action handler for get_incident.
     # ──────────────────────────────────────────────────────────────
 
     def _handle_get_incident(self, param):
@@ -1114,7 +1114,7 @@ class SocradarincidentsConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS)
 
     # ──────────────────────────────────────────────────────────────
-    #  ACTION: update_status
+    # Action handler for update_status.
     # ──────────────────────────────────────────────────────────────
 
     def _handle_update_status(self, param):
@@ -1169,7 +1169,7 @@ class SocradarincidentsConnector(BaseConnector):
         )
 
     # ──────────────────────────────────────────────────────────────
-    #  ACTION: change_severity
+    # Action handler for change_severity.
     # ──────────────────────────────────────────────────────────────
 
     def _handle_change_severity(self, param):

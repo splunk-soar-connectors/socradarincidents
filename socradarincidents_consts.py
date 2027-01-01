@@ -1,4 +1,4 @@
-# File: socradarincidents_consts.py
+# This source file is socradarincidents_consts.py.
 #
 # Copyright (c) 2025-2026 SOCRadar
 #
